@@ -1,0 +1,132 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field / 2ch Editor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121417;color:#edf1f7;font:14px 'Segoe UI',sans-serif}
+main{max-width:1650px;margin:auto;padding:0 2vw 16px}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px}
+header{height:68px}
+strong{font-size:20px;letter-spacing:-.6px}
+small,#fileName,footer{color:#99a4b6;font-size:13px}
+#fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+button,select{background:#30353d;color:white;border:none;border-radius:6px;padding:9px 14px;font:inherit;cursor:pointer}
+button:hover{background:#454c59}
+.primary{background:#2563eb;font-weight:600}
+.primary:hover{background:#367aff}
+section{display:grid;grid-template-columns:1fr 26%;gap:12px}
+article,aside,#rail{background:#1d2025;border:1px solid #32363e;border-radius:10px;overflow:hidden}
+.row{justify-content:space-between;padding:13px 16px}
+#room{height:clamp(340px,56vh,800px);position:relative;background:radial-gradient(#cbd2db 1px,transparent 1px) 0 0/19px 19px,#f1f4f8;color:#293344}
+img,#room span{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#room span{font-size:clamp(10px,1vw,14px);font-weight:600;white-space:nowrap}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;position:absolute;inset:0}
+video{width:100%;height:21vh;display:block;background:#101114}
+aside{display:flex;flex-direction:column}
+#levels{padding:4px 16px;flex:1;display:grid;align-content:space-evenly;gap:7px}
+meter{width:100%;display:block}
+meter::-webkit-meter-optimum-value{background:#5197ff}
+nav{padding:14px 0}
+time{font:14px Consolas,monospace;color:#8abaff;margin-right:auto}
+#rail{height:81px;position:relative}
+#timeline{cursor:ew-resize}
+footer{justify-content:space-between;padding-top:10px}
+@media(max-width:800px){section{grid-template-columns:1fr}nav,header{flex-wrap:wrap;height:auto;padding:12px 0}#levels{grid-template-columns:1fr 1fr}}
+</style>
+<style>
+body{background:#171819;font-size:13px}
+section{grid-template-columns:235px 1fr 220px}
+article,aside,#rail{background:#222426;border-color:#393c40}
+#room{height:clamp(330px,46vh,700px)}
+button,select{padding:7px 10px;background:#373a3e}
+.primary,.primary:hover{background:#426594}
+#bank{padding:10px;overflow:auto}
+.track{padding:9px;margin-bottom:6px;border-radius:6px;background:#303235}
+.active{outline:1px solid #90aeda;background:#303d4d}
+.track b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab;padding:5px 0}
+.track input{width:60%;vertical-align:middle}
+.track select{width:100%;margin-top:5px}
+input{accent-color:#96b4da}
+nav,header{flex-wrap:wrap;gap:7px;height:auto;padding:12px 0}
+#scroll{overflow:auto}
+#tools input{width:65px}
+#tools{padding-top:0}
+#levels{gap:3px}
+@media(max-width:950px){section{grid-template-columns:200px 1fr}aside:last-child{grid-column:1/-1;flex-direction:row}video{width:28%}}
+@media(max-width:650px){section{display:block}#room span{font-size:9px}}
+#room{background:#08172a}#avatar{inset:0;width:100%;height:100%;object-fit:contain;transform:none}#avatarFallback{position:absolute;inset:0;display:grid;place-items:center}#avatarFallback i{height:45%;aspect-ratio:.71;border-radius:50% 50% 46% 46%;background:radial-gradient(at 40% 20%,#8993a4,#363d48 50%,#151d29);box-shadow:-30px 0 0 -21px white,30px 0 0 -21px white}#imagePicker{width:105px}
+</style>
+<style>
+section>*{min-width:0}
+#bank{max-height:clamp(380px,53vh,760px)}
+#avatarFallback{background:radial-gradient(ellipse,#10294b,#030e20)}
+#avatarFallback i{position:relative;background:radial-gradient(ellipse at 50% 13%,#c4c9d7,#555f72 22%,#252c39 54%,#0d1220 95%);border-radius:50% 50% 46% 46% / 42% 42% 58% 58%;box-shadow:0 14px 24px #000a}
+#avatarFallback i:before,#avatarFallback i:after{content:"";position:absolute;top:39%;width:9%;height:18%;border-radius:60%;background:radial-gradient(at 40% 30%,white,#9399a5 60%,#333)}
+#avatarFallback i:before{left:-8%}#avatarFallback i:after{right:-8%}
+#avatar{background:#08172a}
+footer{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:950px){
+ button,select,input[type=range]{min-height:42px}
+ #fileName{display:none}
+ header strong{margin-right:auto}
+ .row{padding:8px 10px}
+ #levels{grid-template-columns:1fr 1fr}
+ aside:last-child{display:grid;grid-template-columns:36% 1fr}
+ video{width:100%;height:110px}
+ #bank{max-height:300px}
+ .track input{width:50%}
+ nav{padding:7px 0}
+ #hint{font-size:12px}
+}
+@media(max-width:650px){
+ section{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #room{height:clamp(210px,70vw,350px)}
+ #tracks{display:flex;overflow:auto;gap:8px}
+ .track{flex:0 0 85%;margin:2px}
+ #bank{padding:5px 10px}
+ #bank .row{padding:4px 0}
+ aside:last-child{grid-template-columns:42% 1fr}
+ aside:last-child .row{padding:6px}
+ #monitor{display:none}
+ #levels{padding:6px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ section{display:grid;grid-template-columns:25% 1fr 23%;gap:6px}
+ aside:last-child{grid-column:auto;display:flex;flex-direction:column}
+ #room{height:clamp(165px,50dvh,260px)}
+ #bank{max-height:calc(50dvh + 40px)}
+ #tracks{display:block}
+ #monitor,#hint{display:none}
+ video{height:24dvh}
+ #levels{padding:4px}
+ .row{padding:6px}
+ header{padding:5px 0}
+}
+</style>
+<main>
+<header><strong>◍ Field</strong><small>2ch EDITOR</small><span id="fileName">No media selected</span>
+<button id="openFile" class="primary">＋ Import media</button><input hidden id="picker" type="file" accept="audio/*,video/*"><label>Avatar <input id="imagePicker" type="file" accept="image/*"></label></header>
+<section>
+<aside id="bank"><div class="row">Audio tracks</div><div id="tracks"></div><small>Choose a channel or drag a track to the map.</small></aside>
+<article><div class="row"><b>Earbud map</b><small id="hint">Drag to record motion during playback</small></div>
+<div id="room">
+<div id="avatarFallback" aria-hidden="true"><i></i></div><img id="avatar" alt="Top-down listener with white earbuds"><canvas id="map"></canvas></div></article>
+<aside><div class="row"><b>Preview</b><small id="monitor">Local media</small></div>
+<video playsinline id="media"></video>
+<div class="row"><b>Channel sends</b><small>2ch</small></div>
+<div id="levels"></div></aside>
+</section>
+<nav><button id="play" class="primary">▶ Play</button>
+<select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+<time id="clock"></time><button id="undo">↶ Undo</button><button id="clearPath">Clear path</button><button id="save">Save path</button><button id="load">Load path</button><input hidden type="file" id="json" accept=".json"></nav>
+<nav id="tools">
+<select id="gesture" aria-label="Timeline gesture"><option>Select</option><option>Scrub</option><option>Scroll</option></select><button id="split">Split</button><button id="trim">Trim</button><button id="cut">Cut</button><button id="copy">Copy</button><button id="paste">Paste</button><button id="merge">Merge</button>
+<label>Crossfade ms <input type="number" min="0" max="5000" value="40" id="fade"></label>
+<button id="key">◆ Volume key</button><button id="reset">Clear keys</button>
+<label>Zoom <input type="range" min="1" max="80" value="1" id="zoom"></label>
+</nav>
+<div id="scroll"><div id="rail"><canvas id="timeline"></canvas></div></div>
+<footer><span>Right-drag the playhead to scrub • Space to play or pause</span><span id="count"></span></footer>
+</main>
+<script src="multitrack.js"></script>
